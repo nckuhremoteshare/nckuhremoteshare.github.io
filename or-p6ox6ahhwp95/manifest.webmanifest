@@ -1,0 +1,14 @@
+{
+  "name": "開刀房動態面板",
+  "short_name": "開刀房動態面板",
+  "start_url": "/or-p6ox6ahhwp95/",
+  "scope": "/or-p6ox6ahhwp95/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5C97CA",
+  "icons": [
+    { "src": "favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png" }
+  ]
+}

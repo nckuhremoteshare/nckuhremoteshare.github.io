@@ -14,8 +14,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="icon-1024.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preconnect" href="https://script.google.com" crossorigin>
-  <link rel="preconnect" href="https://n-3cd7hn6w4bze656icuulkxkdys7xw3snqqer2ba-0lu-script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://or-board.orb14ao4.workers.dev">
+  <link rel="dns-prefetch" href="https://or-board.orb14ao4.workers.dev">
   <link rel="dns-prefetch" href="https://script.google.com">
   <link rel="dns-prefetch" href="https://n-3cd7hn6w4bze656icuulkxkdys7xw3snqqer2ba-0lu-script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
@@ -49,17 +49,38 @@
 </head>
 <body>
   <iframe
-    src="https://script.google.com/macros/s/AKfycbwYYFdN7tPchw-MFZmintVf3ILD_7R4D2bJBDFbEONFkaNTn-w7iwfs9AGdi7eGC94Ajw/exec"
+    src="https://or-board.orb14ao4.workers.dev/i8hzw3rjeucl/"
     title="開刀房動態面板"
     allow="fullscreen"
   ></iframe>
   <script>
+    // 主來源：Cloudflare Worker（快）；4 秒內沒收到就緒訊號、或 Worker 沒資料，就自動改用 Google Apps Script（備援）。
     (function () {
-      var root = document.documentElement, done = false;
-      function ready() { if (done) return; done = true; root.className += " ready"; }
-      var f = document.querySelector("iframe");
-      if (f) f.addEventListener("load", function () { setTimeout(ready, 50); });
-      setTimeout(ready, 15000);
+      var CF_ORIGIN = "https://or-board.orb14ao4.workers.dev";
+      var GAS = "https://script.google.com/macros/s/AKfycbwYYFdN7tPchw-MFZmintVf3ILD_7R4D2bJBDFbEONFkaNTn-w7iwfs9AGdi7eGC94Ajw/exec";
+      var root = document.documentElement, f = document.querySelector("iframe");
+      var mode = "cf", shown = false, cfTimer = 0, graceTimer = 0;
+      function ready() { if (shown) return; shown = true; root.className += " ready"; }
+      function useGas() {
+        if (mode !== "cf") return;
+        mode = "gas";
+        clearTimeout(cfTimer); clearTimeout(graceTimer);
+        root.setAttribute("data-src", "gas");
+        f.src = GAS;
+        setTimeout(ready, 15000);
+      }
+      if (!f) return;
+      root.setAttribute("data-src", "cf");
+      window.addEventListener("message", function (e) {
+        if (mode !== "cf" || e.origin !== CF_ORIGIN || !e.data || e.data.orBoard !== "ready") return;
+        if (e.data.hasData) { clearTimeout(cfTimer); clearTimeout(graceTimer); ready(); }
+        else useGas();
+      });
+      f.addEventListener("load", function () {
+        if (mode === "gas") { setTimeout(ready, 50); return; }
+        if (!shown) graceTimer = setTimeout(function () { if (!shown) useGas(); }, 1500);
+      });
+      cfTimer = setTimeout(function () { if (!shown) useGas(); }, 4000);
     })();
   </script>
 </body>

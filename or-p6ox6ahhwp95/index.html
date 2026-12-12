@@ -23,7 +23,7 @@
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <style>
-    /* 1.1.24：iOS 主畫面 App（standalone）安全區顏色。
+    /* 1.1.24→1.1.25（色條改真元素＋JS 即時上色）：iOS 主畫面 App（standalone）安全區顏色。
        上方狀態列：black-translucent 的文字固定白色 → 淺色用紫色 #483c86（白字對比 9.3:1，與選中分頁同色），深色用標題列色 #1a1d24。
        下方 home 指示條區：與面板底色相同（淺 #f3f4f7／深 #121418）。
        Safari 分頁與電腦的 safe-area-inset 為 0，這兩條高度為 0，外觀不變。 */
@@ -37,16 +37,15 @@
       overflow: hidden;
       background: #f3f4f7; /* 與網站 --bg 相同，避免白閃 */
     }
-    body::before, body::after {
-      content: "";
+    .sa {
       position: fixed;
       left: 0;
       right: 0;
       z-index: 0;
       pointer-events: none;
     }
-    body::before { top: 0; height: var(--sat); background: var(--top-bg); }
-    body::after { bottom: 0; height: var(--sab); background: #f3f4f7; }
+    #sa-top { top: 0; height: var(--sat); background: var(--top-bg); }
+    #sa-bot { bottom: 0; height: var(--sab); background: #f3f4f7; }
     iframe {
       position: fixed;
       top: env(safe-area-inset-top, 0px);
@@ -66,19 +65,43 @@
     @media (prefers-color-scheme: dark) {
       :root { --top-bg: #1a1d24; }
       html, body { background: #121418; }
-      body::after { background: #121418; }
+      #sa-bot { background: #121418; }
       iframe { background: #121418; }
     }
   </style>
   <noscript><style>iframe { opacity: 1; }</style></noscript>
 </head>
 <body>
+  <!-- 1.1.25：安全區色條改成真元素，系統切換深淺色時由 JS 直接上色並強制重繪（iOS 主畫面 App 不會自己重繪狀態列底下） -->
+  <div class="sa" id="sa-top"></div>
+  <div class="sa" id="sa-bot"></div>
   <iframe
     src="https://or-board.orb14ao4.workers.dev/i8hzw3rjeucl/"
     title="開刀房動態面板"
     allow="fullscreen"
   ></iframe>
   <script>
+    // 1.1.25：跟隨系統深淺色，即時更新安全區色條與 theme-color
+    (function () {
+      var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+      if (!mq) return;
+      var top = document.getElementById("sa-top"), bot = document.getElementById("sa-bot");
+      var root = document.documentElement;
+      function paint() {
+        var dark = mq.matches;
+        var t = dark ? "#1a1d24" : "#483c86", b = dark ? "#121418" : "#f3f4f7";
+        top.style.background = t; bot.style.background = b;
+        root.style.background = b; document.body.style.background = b;
+        // 強制 iOS 重繪狀態列底下的區域
+        top.style.display = "none"; void top.offsetHeight; top.style.display = "";
+        bot.style.display = "none"; void bot.offsetHeight; bot.style.display = "";
+      }
+      paint();
+      if (mq.addEventListener) mq.addEventListener("change", paint); else if (mq.addListener) mq.addListener(paint);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) paint(); });
+      window.addEventListener("pageshow", paint);
+      window.addEventListener("focus", paint);
+    })();
     // 主來源：Cloudflare Worker（快）；4 秒內沒收到就緒訊號、或 Worker 沒資料，就自動改用 Google Apps Script（備援）。
     (function () {
       var CF_ORIGIN = "https://or-board.orb14ao4.workers.dev";

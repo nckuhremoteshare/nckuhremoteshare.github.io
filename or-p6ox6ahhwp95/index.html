@@ -8,7 +8,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="開刀房動態面板">
-  <meta name="theme-color" content="#5C97CA">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#5C97CA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1d24" media="(prefers-color-scheme: dark)">
   <title>開刀房動態面板</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -44,6 +46,11 @@
       transition: opacity 0.2s ease-out;
     }
     .ready iframe, .noscript-show iframe { opacity: 1; }
+    /* web 1.1.23：深色模式（跟隨系統），避免半夜開啟時先閃一下白底 */
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #121418; }
+      iframe { background: #121418; }
+    }
   </style>
   <noscript><style>iframe { opacity: 1; }</style></noscript>
 </head>

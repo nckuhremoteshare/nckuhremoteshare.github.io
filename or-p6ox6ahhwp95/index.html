@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- 1.1.24：內容延伸到狀態列底下，狀態列文字固定白色，由外框底色上色 -->
   <meta name="apple-mobile-web-app-title" content="開刀房動態面板">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#5C97CA" media="(prefers-color-scheme: light)">
@@ -23,6 +23,11 @@
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <style>
+    /* 1.1.24：iOS 主畫面 App（standalone）安全區顏色。
+       上方狀態列：black-translucent 的文字固定白色 → 淺色用紫色 #483c86（白字對比 9.3:1，與選中分頁同色），深色用標題列色 #1a1d24。
+       下方 home 指示條區：與面板底色相同（淺 #f3f4f7／深 #121418）。
+       Safari 分頁與電腦的 safe-area-inset 為 0，這兩條高度為 0，外觀不變。 */
+    :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --top-bg: #483c86; }
     html, body {
       margin: 0;
       padding: 0;
@@ -32,6 +37,16 @@
       overflow: hidden;
       background: #f3f4f7; /* 與網站 --bg 相同，避免白閃 */
     }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::before { top: 0; height: var(--sat); background: var(--top-bg); }
+    body::after { bottom: 0; height: var(--sab); background: #f3f4f7; }
     iframe {
       position: fixed;
       top: env(safe-area-inset-top, 0px);
@@ -39,6 +54,7 @@
       width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
       height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      z-index: 1; /* 蓋在安全區色條之上 */
       border: 0;
       display: block;
       background: #f3f4f7;
@@ -48,7 +64,9 @@
     .ready iframe, .noscript-show iframe { opacity: 1; }
     /* web 1.1.23：深色模式（跟隨系統），避免半夜開啟時先閃一下白底 */
     @media (prefers-color-scheme: dark) {
+      :root { --top-bg: #1a1d24; }
       html, body { background: #121418; }
+      body::after { background: #121418; }
       iframe { background: #121418; }
     }
   </style>

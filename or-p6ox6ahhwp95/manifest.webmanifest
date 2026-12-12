@@ -4,7 +4,7 @@
   "start_url": "/or-p6ox6ahhwp95/",
   "scope": "/or-p6ox6ahhwp95/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#f3f4f7",
   "theme_color": "#5C97CA",
   "icons": [
     { "src": "favicon-32.png", "sizes": "32x32", "type": "image/png" },

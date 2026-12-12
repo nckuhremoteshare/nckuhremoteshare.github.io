@@ -97,7 +97,14 @@
         bot.style.display = "none"; void bot.offsetHeight; bot.style.display = "";
       }
       paint();
-      if (mq.addEventListener) mq.addEventListener("change", paint); else if (mq.addListener) mq.addListener(paint);
+      // 1.1.26：iOS 主畫面 App 只在開啟時決定狀態列底色，切換深淺色後重新載入一次讓狀態列跟著變
+      var standalone = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      function onChange() {
+        paint();
+        if (standalone) setTimeout(function () { location.reload(); }, 150);
+      }
+      if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
       document.addEventListener("visibilitychange", function () { if (!document.hidden) paint(); });
       window.addEventListener("pageshow", paint);
       window.addEventListener("focus", paint);
